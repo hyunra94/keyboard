@@ -6,6 +6,6 @@
 - **한글 타자 연습**: 타수·정확도, 자주 틀리는 자판 히트맵, 내 문장 연습
 - **반응속도 · APM**: 반응 시간(ms) 측정, 5/10/30초 연타 측정
 
-사용하기: https://hyunra94.github.io/keyboard/
+사용하기: https://hyunra.kr/keyboard/
 
 설치나 빌드 없이 `index.html` 하나로 동작합니다. 기록은 브라우저(localStorage)에만 저장됩니다.
