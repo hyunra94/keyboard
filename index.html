@@ -266,7 +266,7 @@ addEventListener('focus',fo);addEventListener('blur',()=>{fo();releaseAll()});
 
 /* ---------- tester ---------- */
 const kb=$('#kb'),kbw=$('#kbw');
-let numpad=store.get('numpad',false);$('#np').checked=numpad;
+let numpad=store.get('numpad',innerWidth>=700);$('#np').checked=numpad;
 let tested=new Set(),held=new Map(),chat=new Map(),lastUp={},lastDown=0,maxHeld=0,log=[];
 const shown=()=>KB.filter(k=>numpad||!k.np);
 const renderKb=()=>{kb.innerHTML=shown().map(k=>{const[a,b]=k.l.split('|');const cls=k.c==='Escape'?'esc':ALPHA.test(k.c)?'':'m';
@@ -276,7 +276,8 @@ const mark=(c,cl,on)=>{const el=document.getElementById('k-'+c);if(el)el.classLi
 function layoutKb(){const tot=numpad?23:18.5;const u=Math.max(26,Math.min(58,(kbw.clientWidth-8)/tot));kb.style.setProperty('--u',u+'px');kb.style.width=tot*u+'px';kb.style.height=6.25*u+'px'}
 const kro=new ResizeObserver(layoutKb);kro.observe(kbw);
 $('#np').addEventListener('change',e=>{numpad=e.target.checked;store.set('numpad',numpad);renderKb()});
-const tDown=e=>{e.preventDefault();const c=codeOf(e);if(e.repeat)return;const t=e.timeStamp;const thr=+$('#t-thr').value;let note='';
+const tDown=e=>{e.preventDefault();const c=codeOf(e);if(e.repeat)return;
+  if(!numpad&&KB.some(k=>k.np&&k.c===c)){numpad=true;$('#np').checked=true;store.set('numpad',true);renderKb()}const t=e.timeStamp;const thr=+$('#t-thr').value;let note='';
   if(lastUp[c]!=null&&t-lastUp[c]<thr){chat.set(c,(chat.get(c)||0)+1);mark(c,'ch',1);note=`채터링 의심 (뗀 뒤 ${Math.round(t-lastUp[c])}ms)`}
   if(!KB.some(k=>k.c===c))note=note||'배열에 없는 키';
   held.set(c,t);tested.add(c);maxHeld=Math.max(maxHeld,held.size);mark(c,'on',1);mark(c,'done',1);
