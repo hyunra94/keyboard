@@ -108,6 +108,20 @@ textarea{width:100%;min-height:110px;font:inherit;font-size:16px;padding:10px 12
 .tl span{display:block;height:100%;background:var(--hot);width:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{padding:4px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-variant-numeric:tabular-nums;font-size:14px}
+/* mouse */
+.mpad{border-radius:18px;min-height:340px;background:rgba(255,255,255,.1);border:2px dashed rgba(255,255,255,.45);display:grid;place-items:center;align-content:center;gap:10px;cursor:crosshair;user-select:none;touch-action:none;padding:20px}
+.mpad svg{height:260px;width:auto;max-width:100%}
+.mpad p{margin:0;opacity:.88;text-align:center}
+.mbody{fill:var(--cap);stroke:var(--capS);stroke-width:3}
+.mbtn{fill:var(--mod);stroke:var(--capS);stroke-width:2;transition:fill .1s}
+.mbtn.done{fill:var(--done)}
+.mbtn.on{fill:var(--hot)}
+.marr{fill:var(--capS);transition:fill .1s}
+.marr.on{fill:var(--hot)}
+.apm table th,.apm table td{border-color:#e3e7f2}
+.apm table th{color:#59627a}
+.cps{border-radius:14px;min-height:150px;display:grid;place-content:center;text-align:center;background:var(--mat);color:#fff;cursor:pointer;user-select:none;margin-top:10px}
+.cps .fig1{color:#fff}
 @media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.k,.bar>span,.rx{transition:none}}
 </style>
@@ -117,10 +131,11 @@ textarea{width:100%;min-height:110px;font:inherit;font-size:16px;padding:10px 12
   <div class="in hd">
     <div>
       <h1>키보드 작업대</h1>
-      <p>키 테스트, 한글 타자 연습, 반응속도·APM 측정을 한곳에서.</p>
+      <p>키보드·마우스 테스트, 한글 타자 연습, 반응속도·APM 측정을 한곳에서.</p>
     </div>
     <nav>
       <a href="#tester" id="nav-tester">키보드 테스트</a>
+      <a href="#mouse" id="nav-mouse">마우스 테스트</a>
       <a href="#typing" id="nav-typing">한글 타자 연습</a>
       <a href="#speed" id="nav-speed">반응속도 · APM</a>
     </nav>
@@ -151,6 +166,46 @@ textarea{width:100%;min-height:110px;font:inherit;font-size:16px;padding:10px 12
       <h2>입력 기록</h2>
       <div class="scroll"><table><thead><tr><th>키</th><th>code</th><th class="n">누른 시간</th><th class="n">이전 키와 간격</th><th>비고</th></tr></thead><tbody id="t-log"><tr><td colspan="5" class="empty">아직 입력이 없어요.</td></tr></tbody></table></div>
       <p class="note">Fn 키와 일부 미디어 키는 브라우저까지 신호가 오지 않아 확인할 수 없어요. Win 키, Alt+Tab 같은 시스템 단축키는 윈도우가 먼저 가져갈 수 있어요. 한/영·한자 키는 키보드에 따라 오른쪽 Alt·Ctrl 자리로 표시돼요.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-mouse" hidden>
+  <div class="mat band vm">
+    <div class="in two">
+      <div class="mpad" id="mp">
+        <svg viewBox="0 0 220 320" aria-hidden="true">
+          <path class="mbody" d="M110 8C48 8 18 60 18 132V218C18 282 58 312 110 312S202 282 202 218V132C202 60 172 8 110 8Z"/>
+          <path class="mbtn" id="mb-0" d="M105 14C55 17 26 62 24 130H105Z"/>
+          <path class="mbtn" id="mb-2" d="M115 14C165 17 194 62 196 130H115Z"/>
+          <rect class="mbtn" id="mb-1" x="97" y="44" width="26" height="58" rx="13"/>
+          <path class="marr" id="mw-up" d="M110 22l-9 12h18z"/>
+          <path class="marr" id="mw-dn" d="M110 124l-9-12h18z"/>
+          <rect class="mbtn" id="mb-4" x="8" y="150" width="18" height="36" rx="7"/>
+          <rect class="mbtn" id="mb-3" x="8" y="192" width="18" height="36" rx="7"/>
+        </svg>
+        <p>이 안에서 클릭하고, 휠을 굴리고, 마우스를 움직여 보세요.</p>
+      </div>
+      <div class="apm">
+        <div><div class="big" id="m-hz">–</div><div class="lab">폴링 레이트 (초당 위치 보고 횟수, Hz)</div></div>
+        <div class="row" style="gap:24px"><div><b id="m-hzmax">–</b> <span class="lab">최고</span></div><div><b id="m-class">–</b></div></div>
+        <div class="scroll"><table><thead><tr><th>버튼</th><th class="n">클릭</th><th class="n">더블 입력 의심</th></tr></thead><tbody id="m-tbl"></tbody></table></div>
+        <div class="row" style="gap:20px"><span>휠 위 <b id="w-up">0</b></span><span>아래 <b id="w-dn">0</b></span><span>왼쪽 틸트 <b id="w-l">0</b></span><span>오른쪽 틸트 <b id="w-r">0</b></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <div class="in grid">
+      <div class="card"><h2>더블 입력 의심</h2><div class="fig1" id="m-chat">0회</div><div class="lab">한 번 눌렀는데 두 번 들어간 클릭 (마우스 채터링)</div>
+        <div class="row" style="margin-top:10px"><label for="m-thr" class="lab">기준</label><select id="m-thr"><option value="30">30ms 이내</option><option value="50" selected>50ms 이내</option><option value="80">80ms 이내</option></select><button id="m-reset">처음부터</button></div></div>
+      <div class="card"><h2>클릭 속도 (CPS)</h2>
+        <div class="row"><select id="c-dur" aria-label="측정 시간"><option value="5" selected>5초</option><option value="10">10초</option></select><span class="lab">최고 <b id="c-best">–</b></span></div>
+        <div class="cps" id="cps"><div class="fig1" id="c-big">클릭해서 시작</div><div id="c-sub">왼쪽 버튼을 최대한 빠르게</div></div></div>
+    </div>
+    <div class="in card" style="margin-top:16px">
+      <h2>클릭 기록</h2>
+      <div class="scroll"><table><thead><tr><th>버튼</th><th class="n">누른 시간</th><th class="n">같은 버튼 이전 클릭과 간격</th><th>비고</th></tr></thead><tbody id="m-log"><tr><td colspan="4" class="empty">아직 클릭이 없어요.</td></tr></tbody></table></div>
+      <p class="note">폴링 레이트는 브라우저가 받은 이동 이벤트 간격으로 추정한 값이라 실제와 조금 다를 수 있어요. 마우스를 빠르게 원을 그리듯 움직여야 정확해요. 사이드 버튼은 마우스에 따라 신호가 오지 않을 수 있어요.</p>
     </div>
   </div>
 </section>
@@ -256,7 +311,7 @@ const codeOf=e=>ALIAS[e.code]||ALIAS[e.key]||e.code||e.key;
 const labelOf=c=>{const k=KB.find(k=>k.c===c);if(!k)return c;return c==='Space'?'Space':k.l.split('|')[0]};
 
 /* ---------- view routing ---------- */
-const VIEWS=['tester','typing','speed'];let view='tester';
+const VIEWS=['tester','mouse','typing','speed'];let view='tester';
 const route=()=>{let v=location.hash.slice(1);if(!VIEWS.includes(v))v='tester';view=v;
   for(const n of VIEWS){$('#v-'+n).hidden=n!==v;const a=$('#nav-'+n);if(n===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   if(v==='tester')layoutKb();if(v==='typing')setTimeout(()=>$('#tin').focus(),0)};
@@ -382,6 +437,45 @@ function aEnd(){clearInterval(aTick);as='end';const d=dur();const apm=Math.round
   $('#a-keys').innerHTML=Object.entries(aKeys).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,n])=>`<span class="tag">${esc(k)} ${n}</span>`).join('')||'<span class="empty">입력이 없었어요.</span>';aRender()}
 $('#a-btn').addEventListener('click',e=>{e.currentTarget.blur();aArm()});
 $('#a-dur').addEventListener('change',e=>{e.target.blur();as='off';clearTimeout(aTimer);clearInterval(aTick);aCnt=0;aSec=[];aRender()});
+
+/* ---------- mouse ---------- */
+const mp=$('#mp'),MB=['왼쪽','휠 클릭','오른쪽','뒤로 (사이드)','앞으로 (사이드)'];
+let mc=[0,0,0,0,0],mch=[0,0,0,0,0],mUp=[],mDn=[],mPrev=[],mlog=[],wh={up:0,dn:0,l:0,r:0},ivs=[],lastMv=0,lastMvAt=0,hzMax=0;
+const mCls=(id,cl,on)=>{const el=document.getElementById(id);if(el)el.classList.toggle(cl,!!on)};
+function mRender(){$('#m-tbl').innerHTML=MB.map((n,i)=>`<tr><td>${n}</td><td class="n">${mc[i]}</td><td class="n${mch[i]?' warn':''}">${mch[i]}</td></tr>`).join('');
+  $('#m-chat').textContent=mch.reduce((a,b)=>a+b,0)+'회';
+  $('#w-up').textContent=wh.up;$('#w-dn').textContent=wh.dn;$('#w-l').textContent=wh.l;$('#w-r').textContent=wh.r;
+  $('#m-log').innerHTML=mlog.length?mlog.map(l=>`<tr><td><b>${MB[l.b]}</b></td><td class="n">${l.hold==null?'–':Math.round(l.hold)+'ms'}</td><td class="n">${l.gap==null?'–':Math.round(l.gap)+'ms'}</td><td class="${l.note?'warn':''}">${esc(l.note)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">아직 클릭이 없어요.</td></tr>'}
+mp.addEventListener('mousedown',e=>{const b=e.button;if(b<0||b>4)return;e.preventDefault();const t=e.timeStamp;let note='';
+  if(mUp[b]!=null&&t-mUp[b]<+$('#m-thr').value){mch[b]++;note=`더블 입력 의심 (뗀 뒤 ${Math.round(t-mUp[b])}ms)`}
+  mc[b]++;mDn[b]=t;mlog.unshift({b,hold:null,gap:mPrev[b]!=null?t-mPrev[b]:null,note});mlog=mlog.slice(0,12);mPrev[b]=t;
+  mCls('mb-'+b,'on',1);mCls('mb-'+b,'done',1);mRender()});
+addEventListener('mouseup',e=>{const b=e.button;if(view!=='mouse'||mDn[b]==null)return;if(b>2)e.preventDefault();const t=e.timeStamp;
+  const en=mlog.find(l=>l.b===b&&l.hold==null);if(en)en.hold=t-mDn[b];mDn[b]=null;mUp[b]=t;mCls('mb-'+b,'on',0);mRender()});
+mp.addEventListener('contextmenu',e=>e.preventDefault());
+mp.addEventListener('auxclick',e=>e.preventDefault());
+const flash=id=>{mCls(id,'on',1);clearTimeout(flash[id]);flash[id]=setTimeout(()=>mCls(id,'on',0),140)};
+mp.addEventListener('wheel',e=>{e.preventDefault();if(e.deltaY<0){wh.up++;flash('mw-up')}else if(e.deltaY>0){wh.dn++;flash('mw-dn')}
+  if(e.deltaX<0)wh.l++;else if(e.deltaX>0)wh.r++;mCls('mb-1','done',1);mRender()},{passive:false});
+mp.addEventListener('onpointerrawupdate' in window?'pointerrawupdate':'pointermove',e=>{const ls=e.getCoalescedEvents?e.getCoalescedEvents():[];
+  for(const c of ls.length?ls:[e]){const t=c.timeStamp;if(lastMv){const d=t-lastMv;if(d>0&&d<40){ivs.push(d);if(ivs.length>150)ivs.shift()}}lastMv=t}lastMvAt=performance.now()});
+setInterval(()=>{if(view!=='mouse'||ivs.length<30||performance.now()-lastMvAt>400)return;
+  const s=[...ivs].sort((a,b)=>a-b).slice(Math.floor(ivs.length*.1),Math.ceil(ivs.length*.9));const hz=Math.round(1000*s.length/s.reduce((a,b)=>a+b,0));
+  hzMax=Math.max(hzMax,hz);$('#m-hz').textContent=hz+'Hz';$('#m-hzmax').textContent=hzMax+'Hz';
+  const std=[125,250,500,1000,2000,4000,8000].reduce((a,b)=>Math.abs(b-hzMax)<Math.abs(a-hzMax)?b:a);$('#m-class').textContent=`${std}Hz급 마우스로 보여요`},250);
+$('#m-reset').addEventListener('click',e=>{mc=[0,0,0,0,0];mch=[0,0,0,0,0];mUp=[];mDn=[];mPrev=[];mlog=[];wh={up:0,dn:0,l:0,r:0};ivs=[];hzMax=0;
+  for(let i=0;i<5;i++)mCls('mb-'+i,'done',0);$('#m-hz').textContent='–';$('#m-hzmax').textContent='–';$('#m-class').textContent='–';mRender();e.currentTarget.blur()});
+let cs='ready',cCnt=0,cT0=0,cTick=null,cBest=store.get('cps',{});
+const cBestR=()=>{const b=cBest[$('#c-dur').value];$('#c-best').textContent=b?b+' CPS':'–'};
+$('#cps').addEventListener('mousedown',e=>{if(e.button!==0)return;e.preventDefault();const d=+$('#c-dur').value;
+  if(cs==='end'&&performance.now()-cT0<d*1000+800)return;
+  if(cs!=='run'){cs='run';cCnt=0;cT0=performance.now();cTick=setInterval(()=>{const el=(performance.now()-cT0)/1000;
+    if(el>=d){clearInterval(cTick);cs='end';const v=+(cCnt/d).toFixed(1);let m=`${cCnt}번 클릭`;if(!cBest[d]||v>cBest[d]){cBest[d]=v;store.set('cps',cBest);m+=' · 최고 기록!'}
+      $('#c-big').textContent=v+' CPS';$('#c-sub').textContent=m+' · 다시 하려면 클릭';cBestR();return}
+    $('#c-big').textContent=cCnt+'번';$('#c-sub').textContent=(d-el).toFixed(1)+'초 남음'},50)}
+  cCnt++});
+$('#c-dur').addEventListener('change',e=>{e.target.blur();cBestR()});
+mRender();cBestR();
 
 /* ---------- global keys ---------- */
 const inField=e=>e.target.closest&&e.target.closest('input,textarea,select');
