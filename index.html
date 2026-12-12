@@ -41,6 +41,13 @@ nav a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visibl
 .k.done{background:var(--done);color:#0c1a33}
 .k.on{background:var(--hot);color:#fff;transform:translateY(2px);box-shadow:inset 0 calc(var(--u)*-.04) 0 rgba(0,0,0,.25),0 0 0 rgba(0,0,0,0)}
 .k.ch::after{content:"";position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--chat);box-shadow:0 0 0 2px #fff}
+.media{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:6px}
+.media .mk{position:static;width:auto;height:auto;min-width:58px;padding:7px 10px;font-size:14px;text-align:center;border-radius:8px}
+.media .mk b{white-space:nowrap}
+.media .mlab{font-size:14px;opacity:.85;margin-right:4px}
+.combo{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:10px;min-height:44px}
+.combo .now{font-size:clamp(22px,3vw,30px);font-weight:600;letter-spacing:.01em}
+.combo .now.idle{opacity:.6;font-size:16px;font-weight:400}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:14px;opacity:.9;padding-top:6px}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
 .focus{display:none;margin:10px 0 0;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.14);font-weight:500}
@@ -161,13 +168,17 @@ textarea{width:100%;min-height:110px;font:inherit;font-size:16px;padding:10px 12
 <section class="view" id="v-tester">
   <div class="mat band vm">
     <div class="in">
+      <div class="media" id="media"></div>
       <div class="kbw" id="kbw"><div class="kb" id="kb"></div></div>
       <div class="legend">
         <span><span class="sw" style="background:var(--hot)"></span>지금 누르는 중</span>
         <span><span class="sw" style="background:var(--done)"></span>정상 입력 확인</span>
         <span><span class="sw" style="background:var(--chat);border-radius:50%"></span>채터링 의심</span>
         <label class="chk"><input type="checkbox" id="np"> 숫자패드 표시</label>
+        <button id="t-fs">전체 화면으로 테스트</button>
       </div>
+      <div class="combo" aria-live="polite"><span class="lab" style="color:rgba(255,255,255,.8)">지금 누른 조합</span><span class="now idle" id="t-combo">키를 같이 눌러 보세요</span></div>
+      <p class="note" id="t-fsnote" hidden></p>
       <div class="focus">페이지를 한 번 클릭해야 키 입력이 들어와요.</div>
     </div>
   </div>
@@ -204,13 +215,14 @@ textarea{width:100%;min-height:110px;font:inherit;font-size:16px;padding:10px 12
     <div class="in grid">
       <div class="card"><h2>확인한 키</h2><div class="fig1" id="t-count">0 / 0</div><div class="bar"><span id="t-bar"></span></div><p class="note" id="t-msg">키를 하나씩 눌러 보세요. 한 번이라도 들어오면 파란색이 돼요.</p></div>
       <div class="card"><h2>동시 입력</h2><div class="fig1" id="t-max">0키</div><div class="lab">지금까지 동시에 눌린 최대 개수</div><div class="tags" id="t-held" style="margin-top:10px"></div></div>
+      <div class="card"><h2>눌러 본 조합키</h2><div class="fig1" id="t-ccount">0개</div><div class="lab">Ctrl·Shift·Alt·Win과 같이 누른 키</div><div class="tags" id="t-combos" style="margin-top:10px"></div></div>
       <div class="card"><h2>채터링 의심</h2><div class="fig1" id="t-chat">0회</div><div class="lab">손을 뗀 직후 같은 키가 다시 들어온 경우</div>
         <div class="row" style="margin-top:10px"><label for="t-thr" class="lab">기준</label><select id="t-thr"><option value="30">30ms 이내</option><option value="50" selected>50ms 이내</option><option value="80">80ms 이내</option></select><button id="t-reset">처음부터</button></div></div>
     </div>
     <div class="in card" style="margin-top:16px">
       <h2>입력 기록</h2>
       <div class="scroll"><table><thead><tr><th>키</th><th>code</th><th class="n">누른 시간</th><th class="n">이전 키와 간격</th><th>비고</th></tr></thead><tbody id="t-log"><tr><td colspan="5" class="empty">아직 입력이 없어요.</td></tr></tbody></table></div>
-      <p class="note">Fn 키와 일부 미디어 키는 브라우저까지 신호가 오지 않아 확인할 수 없어요. Win 키, Alt+Tab 같은 시스템 단축키는 윈도우가 먼저 가져갈 수 있어요. 한/영·한자 키는 키보드에 따라 오른쪽 Alt·Ctrl 자리로 표시돼요.</p>
+      <p class="note">Fn 키는 키보드 안에서 처리돼서 브라우저까지 신호가 오지 않아요. Fn과 같이 누른 결과(예: 볼륨 키)만 잡혀요. 마이크 키는 키보드마다 보내는 신호가 달라서, 윈도우나 키보드 프로그램이 먼저 가져가면 여기 안 들어와요. 그럴 때는 입력 기록에 다른 키(예: F20)로 찍히는지 봐 주세요. Ctrl+Alt+Del, Win+L은 어떤 경우에도 페이지까지 오지 않아요. Ctrl+W, Ctrl+T 같은 브라우저 단축키는 '전체 화면으로 테스트'에서만 막혀요. 한/영·한자 키는 키보드에 따라 오른쪽 Alt·Ctrl 자리로 표시돼요.</p>
     </div>
   </div>
 </section>
@@ -351,9 +363,10 @@ row(3.25,19,[['Numpad4','4'],['Numpad5','5'],['Numpad6','6']],1);
 row(4.25,19,[['Numpad1','1'],['Numpad2','2'],['Numpad3','3'],['NumpadEnter','Ent',1,2]],1);
 row(5.25,19,[['Numpad0','0',2],['NumpadDecimal','.']],1);
 const ALPHA=/^(Key|Digit|Numpad\d|Backquote|Minus|Equal|Bracket|Backslash|Semicolon|Quote|Comma|Period|Slash|Space)/;
-const ALIAS={Lang1:'AltRight',Lang2:'ControlRight',HangulMode:'AltRight',HanjaMode:'ControlRight'};
-const codeOf=e=>ALIAS[e.code]||ALIAS[e.key]||e.code||e.key;
-const labelOf=c=>{const k=KB.find(k=>k.c===c);if(!k)return c;return c==='Space'?'Space':k.l.split('|')[0]};
+const MEDIA=[['MicrophoneMuteToggle','마이크'],['AudioVolumeMute','음소거'],['AudioVolumeDown','볼륨 −'],['AudioVolumeUp','볼륨 +'],['MediaTrackPrevious','이전 곡'],['MediaPlayPause','재생/정지'],['MediaStop','멈춤'],['MediaTrackNext','다음 곡']];
+const ALIAS={Lang1:'AltRight',Lang2:'ControlRight',HangulMode:'AltRight',HanjaMode:'ControlRight',MicrophoneToggle:'MicrophoneMuteToggle',MicrophoneVolumeMute:'MicrophoneMuteToggle',VolumeMute:'AudioVolumeMute',VolumeDown:'AudioVolumeDown',VolumeUp:'AudioVolumeUp'};
+const codeOf=e=>ALIAS[e.code]||ALIAS[e.key]||(e.code&&e.code!=='Unidentified'?e.code:e.key);
+const labelOf=c=>{const md=MEDIA.find(m=>m[0]===c);if(md)return md[1];const k=KB.find(k=>k.c===c);if(!k)return c;return c==='Space'?'Space':k.l.split('|')[0]};
 
 /* ---------- view routing ---------- */
 const VIEWS=['tester','mouse','typing','speed'];let view='tester';
@@ -372,6 +385,14 @@ const shown=()=>KB.filter(k=>numpad||!k.np);
 const renderKb=()=>{kb.innerHTML=shown().map(k=>{const[a,b]=k.l.split('|');const cls=k.c==='Escape'?'esc':ALPHA.test(k.c)?'':'m';
   return `<div class="k ${cls}" id="k-${k.c}" style="--x:${k.x};--y:${k.y};--w:${k.w};--h:${k.h}"><b>${esc(a)}</b>${b?`<i>${esc(b)}</i>`:''}</div>`}).join('');
   for(const c of tested)mark(c,'done',1);for(const c of chat.keys())mark(c,'ch',1);layoutKb();tUpdate()};
+const renderMedia=()=>{$('#media').innerHTML='<span class="mlab">미디어 키</span>'+MEDIA.map(([c,l])=>`<div class="k m mk${tested.has(c)?' done':''}" id="k-${c}"><b>${esc(l)}</b></div>`).join('')};
+const MODS=[['ctrlKey','Ctrl'],['shiftKey','Shift'],['altKey','Alt'],['metaKey','Win']];
+const MODC=/^(Control|Shift|Alt|Meta)(Left|Right)$/;
+let combos=new Map();
+const comboNow=()=>{const ks=[...held.keys()];const ord=l=>MODS.findIndex(x=>x[1]===l);
+  const m=[...new Set(ks.filter(c=>MODC.test(c)).map(labelOf))].sort((a,b)=>ord(a)-ord(b));
+  const all=m.concat(ks.filter(c=>!MODC.test(c)).map(labelOf));const el=$('#t-combo');
+  el.textContent=all.length?all.join(' + '):'키를 같이 눌러 보세요';el.classList.toggle('idle',!all.length)};
 const mark=(c,cl,on)=>{const el=document.getElementById('k-'+c);if(el)el.classList.toggle(cl,!!on)};
 function layoutKb(){const tot=numpad?23:18.5;const u=Math.max(26,Math.min(58,(kbw.clientWidth-8)/tot));kb.style.setProperty('--u',u+'px');kb.style.width=tot*u+'px';kb.style.height=6.25*u+'px'}
 const kro=new ResizeObserver(layoutKb);kro.observe(kbw);
@@ -381,7 +402,8 @@ const tDown=e=>{e.preventDefault();const c=codeOf(e);if(e.repeat)return;
   padPress(c,1);
   if(!numpad&&KB.some(k=>k.np&&k.c===c)){numpad=true;$('#np').checked=true;store.set('numpad',true);renderKb()}const t=e.timeStamp;const thr=+$('#t-thr').value;let note='';
   if(lastUp[c]!=null&&t-lastUp[c]<thr){chat.set(c,(chat.get(c)||0)+1);mark(c,'ch',1);note=`채터링 의심 (뗀 뒤 ${Math.round(t-lastUp[c])}ms)`}
-  if(!KB.some(k=>k.c===c))note=note||'배열에 없는 키';
+  if(MEDIA.some(m=>m[0]===c))note=note||'미디어 키';else if(!KB.some(k=>k.c===c))note=note||'배열에 없는 키';
+  if(!MODC.test(c)){const ms=MODS.filter(([f])=>e[f]).map(x=>x[1]);if(ms.length){const k=ms.concat(labelOf(c)).join(' + ');const v=(combos.get(k)||0)+1;combos.delete(k);combos.set(k,v);note=note||'조합: '+k}}
   held.set(c,t);tested.add(c);maxHeld=Math.max(maxHeld,held.size);mark(c,'on',1);mark(c,'done',1);
   log.unshift({c,key:e.key,gap:lastDown?t-lastDown:null,hold:null,note});log=log.slice(0,12);lastDown=t;tUpdate()};
 const tUp=e=>{e.preventDefault();const c=codeOf(e);padPress(c,0);const t=e.timeStamp;const t0=held.get(c);held.delete(c);lastUp[c]=t;mark(c,'on',0);
@@ -391,11 +413,23 @@ function releaseAll(){for(const c of held.keys())mark(c,'on',0);held.clear();tUp
 function tUpdate(){const keys=shown();const n=keys.filter(k=>tested.has(k.c)).length;
   $('#t-count').textContent=`${n} / ${keys.length}`;$('#t-bar').style.width=(n/keys.length*100)+'%';
   if(n===keys.length)$('#t-msg').textContent='모든 키가 정상적으로 들어왔어요.';
-  $('#t-max').textContent=maxHeld+'키';
+  $('#t-max').textContent=maxHeld+'키';comboNow();
+  $('#t-ccount').textContent=combos.size+'개';
+  $('#t-combos').innerHTML=combos.size?[...combos].reverse().slice(0,20).map(([k,v])=>`<span class="tag">${esc(k)}${v>1?' ×'+v:''}</span>`).join(''):'<span class="empty">아직 없어요.</span>';
   let cs=0;for(const v of chat.values())cs+=v;$('#t-chat').textContent=cs+'회';
   $('#t-held').innerHTML=held.size?[...held.keys()].map(c=>`<span class="tag">${esc(labelOf(c))}</span>`).join(''):'<span class="empty">누르고 있는 키가 없어요.</span>';
   $('#t-log').innerHTML=log.length?log.map(l=>`<tr><td><b>${esc(labelOf(l.c))}</b></td><td>${esc(l.c)}</td><td class="n">${l.hold==null?'–':Math.round(l.hold)+'ms'}</td><td class="n">${l.gap==null?'–':Math.round(l.gap)+'ms'}</td><td class="${l.note.startsWith('채터링')?'warn':''}">${esc(l.note)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">아직 입력이 없어요.</td></tr>'}
-$('#t-reset').addEventListener('click',e=>{tested.clear();held.clear();chat.clear();lastUp={};lastDown=0;maxHeld=0;log=[];$('#t-msg').textContent='키를 하나씩 눌러 보세요. 한 번이라도 들어오면 파란색이 돼요.';renderKb();e.currentTarget.blur()});
+$('#t-reset').addEventListener('click',e=>{tested.clear();held.clear();chat.clear();lastUp={};lastDown=0;maxHeld=0;log=[];combos.clear();renderMedia();$('#t-msg').textContent='키를 하나씩 눌러 보세요. 한 번이라도 들어오면 파란색이 돼요.';renderKb();e.currentTarget.blur()});
+
+const fsBtn=$('#t-fs'),fsNote=$('#t-fsnote');
+const fsMsg=t=>{fsNote.textContent=t;fsNote.hidden=!t};
+const kUnlock=()=>{try{navigator.keyboard&&navigator.keyboard.unlock()}catch(_){}};
+fsBtn.addEventListener('click',async e=>{e.currentTarget.blur();
+  if(document.fullscreenElement){kUnlock();document.exitFullscreen();return}
+  try{await document.documentElement.requestFullscreen()}catch(_){fsMsg('이 화면에서는 전체 화면을 쓸 수 없어요. 주소창에서 페이지를 직접 열어 주세요.');return}
+  if(navigator.keyboard&&navigator.keyboard.lock){try{await navigator.keyboard.lock();fsMsg('전체 화면이에요. Ctrl+W, Ctrl+T 같은 브라우저 단축키도 여기서 잡혀요. 나가려면 Esc를 길게 누르세요.')}catch(_){fsMsg('전체 화면이에요. 단축키 잠금이 안 돼서 브라우저 단축키는 그대로 작동해요. Esc로 나갈 수 있어요.')}}
+  else fsMsg('전체 화면이에요. 이 브라우저는 단축키 잠금을 지원하지 않아요(크롬·엣지에서 돼요). Esc로 나갈 수 있어요.')});
+document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement;fsBtn.textContent=on?'전체 화면 끝내기':'전체 화면으로 테스트';if(!on){kUnlock();fsMsg('')}setTimeout(layoutKb,50)});
 
 /* ---------- K26 keypad ---------- */
 const PAD=[['knob',0,0,1,1,'knob'],['q',0,1],['u',0,2],['t',0,3],['b',0,4],['z',0,5],
@@ -580,7 +614,7 @@ addEventListener('keydown',e=>{if(view==='tester'){if(inField(e))return;tDown(e)
   else if(view==='speed'){if(inField(e))return;e.preventDefault();if(as==='armed'||as==='run')aKey(e);else if(!e.repeat)rHit(e.timeStamp)}},true);
 addEventListener('keyup',e=>{if(view==='tester'&&!inField(e))tUp(e)},true);
 
-padRender();renderKb();buildList();load(0);renderHeat();renderHist();rRender();aRender();route();fo();
+padRender();renderMedia();renderKb();buildList();load(0);renderHeat();renderHist();rRender();aRender();route();fo();
 }
 </script>
 </body>
