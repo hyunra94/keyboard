@@ -48,6 +48,8 @@ nav a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visibl
 .combo{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:10px;min-height:44px}
 .combo .now{font-size:clamp(22px,3vw,30px);font-weight:600;letter-spacing:.01em}
 .combo .now.idle{opacity:.6;font-size:16px;font-weight:400}
+.savewarn{background:var(--hot);color:#fff;padding:12px 20px;font-weight:500;text-align:center}
+.savewarn a{color:#fff}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:14px;opacity:.9;padding-top:6px}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
 .focus{display:none;margin:10px 0 0;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.14);font-weight:500}
@@ -340,10 +342,27 @@ textarea{width:100%;min-height:110px;font:inherit;font-size:16px;padding:10px 12
 </section>
 
 <script>
-{
+/* storage: localStorage, plus per-person db when opened as a Claude artifact */
+const KBW={mem:{},db:null,path:null,t:null,local:false};
+try{localStorage.setItem('kbw.__t','1');KBW.local=localStorage.getItem('kbw.__t')==='1';localStorage.removeItem('kbw.__t')}catch(e){}
+KBW.save=()=>{if(!KBW.db)return;clearTimeout(KBW.t);KBW.t=setTimeout(()=>{KBW.db.doc(KBW.path).set({v:JSON.stringify(KBW.mem)}).catch(()=>{})},600)};
+async function kbwBoot(){
+  if(!window.claude||typeof claude.use!=='function')return;
+  let late=false;
+  const load=(async()=>{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user||late)return;
+    const id=await user.id();const path='data/users/'+id+'/kbw';const snap=await db.doc(path).get();if(late)return;
+    if(snap.exists){try{Object.assign(KBW.mem,JSON.parse(snap.data().v||'{}'))}catch(e){}}
+    else if(snap.metadata&&snap.metadata.fromCache)return;
+    else{try{for(const k of Object.keys(localStorage))if(k.startsWith('kbw.'))KBW.mem[k.slice(4)]=JSON.parse(localStorage.getItem(k))}catch(e){}}
+    KBW.db=db;KBW.path=path})().catch(()=>{});
+  await Promise.race([load,new Promise(r=>setTimeout(r,8000))]);late=true;
+}
+kbwBoot().then(()=>{
+if(!KBW.local&&!KBW.db){const w=document.createElement('div');w.className='savewarn';w.innerHTML='이 화면에서는 기록과 K26 메모가 <b>저장되지 않아요</b>. 저장하려면 <a href="https://hyunra.kr/keyboard/" target="_blank" rel="noopener">hyunra.kr/keyboard</a>에서 열어 주세요.';document.body.prepend(w)}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store={get(k,d){try{const v=localStorage.getItem('kbw.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('kbw.'+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){if(KBW.db&&k in KBW.mem)return KBW.mem[k];try{const v=localStorage.getItem('kbw.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){KBW.mem[k]=v;try{localStorage.setItem('kbw.'+k,JSON.stringify(v))}catch(e){}KBW.save()}};
 
 /* ---------- keyboard layout ---------- */
 const KO={Q:'ㅂ',W:'ㅈ',E:'ㄷ',R:'ㄱ',T:'ㅅ',Y:'ㅛ',U:'ㅕ',I:'ㅑ',O:'ㅐ',P:'ㅔ',A:'ㅁ',S:'ㄴ',D:'ㅇ',F:'ㄹ',G:'ㅎ',H:'ㅗ',J:'ㅓ',K:'ㅏ',L:'ㅣ',Z:'ㅋ',X:'ㅌ',C:'ㅊ',V:'ㅍ',B:'ㅠ',N:'ㅜ',M:'ㅡ'};
@@ -615,7 +634,7 @@ addEventListener('keydown',e=>{if(view==='tester'){if(inField(e))return;tDown(e)
 addEventListener('keyup',e=>{if(view==='tester'&&!inField(e))tUp(e)},true);
 
 padRender();renderMedia();renderKb();buildList();load(0);renderHeat();renderHist();rRender();aRender();route();fo();
-}
+});
 </script>
 </body>
 </html>
